@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="Offline-first dog care tracker for exercise, nutrition, sleep, behavior, observations, and thoughts." />
+  <title>Dog Care Ledger</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Air-gapped care tracker</p>
+        <h1 id="appTitle">Dog Care Ledger</h1>
+        <p class="subtle" id="subtitle">Capture care in the moment. Spot patterns over time.</p>
+      </div>
+      <div class="topbar-actions">
+        <button id="installBtn" class="secondary hidden" type="button">Install</button>
+        <button id="themeToggleBtn" class="secondary" type="button" aria-label="Toggle theme">☾</button>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Primary">
+      <button class="tab active" data-view="today">Today</button>
+      <button class="tab" data-view="timeline">Timeline</button>
+      <button class="tab" data-view="patterns">Patterns</button>
+      <button class="tab" data-view="thoughts">Thoughts</button>
+      <button class="tab" data-view="settings">Settings</button>
+    </nav>
+
+    <main>
+      <section class="view active" id="view-today">
+        <div class="hero-card">
+          <div>
+            <p class="eyebrow">Today</p>
+            <h2 id="todayDogName">Your Dog</h2>
+            <p class="subtle" id="todayDateLabel"></p>
+          </div>
+          <button class="primary" id="quickAddBtn" type="button">Quick log</button>
+        </div>
+
+        <section class="card">
+          <div class="section-head">
+            <h3>Summary</h3>
+            <span class="subtle" id="summaryDate"></span>
+          </div>
+          <div class="summary-grid" id="summaryGrid"></div>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <h3>Quick log</h3>
+            <span class="subtle">Designed for 3–10 second capture</span>
+          </div>
+          <div class="quick-grid" id="quickGrid"></div>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <h3>Something to watch</h3>
+            <span class="subtle">Latest flagged note or behavior</span>
+          </div>
+          <div id="watchCard" class="watch-card empty-state">No flagged notes yet.</div>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <h3>Latest activity</h3>
+            <button class="ghost" id="goTimelineBtn" type="button">Open timeline</button>
+          </div>
+          <div id="todayTimeline" class="list"></div>
+        </section>
+      </section>
+
+      <section class="view" id="view-timeline">
+        <section class="card">
+          <div class="section-head">
+            <h3>Timeline</h3>
+            <div class="inline-controls">
+              <input id="timelineDate" type="date" />
+              <select id="timelineFilter">
+                <option value="all">All categories</option>
+                <option value="movement">Movement</option>
+                <option value="nutrition">Nutrition</option>
+                <option value="rest">Sleep / rest</option>
+                <option value="bathroom">Bathroom</option>
+                <option value="behavior">Behavior</option>
+                <option value="medication">Medication</option>
+                <option value="observation">Observation</option>
+              </select>
+            </div>
+          </div>
+          <label class="sr-only" for="timelineSearch">Search timeline</label>
+          <input id="timelineSearch" class="search" type="search" placeholder="Search notes, item names, tags, triggers..." />
+          <div id="timelineList" class="list timeline-list"></div>
+        </section>
+      </section>
+
+      <section class="view" id="view-patterns">
+        <section class="card">
+          <div class="section-head">
+            <h3>Patterns</h3>
+            <select id="patternRange">
+              <option value="7">Last 7 days</option>
+              <option value="30" selected>Last 30 days</option>
+              <option value="90">Last 90 days</option>
+            </select>
+          </div>
+          <div class="summary-grid" id="patternMetrics"></div>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <h3>Exercise by day</h3>
+            <span class="subtle">Movement minutes</span>
+          </div>
+          <div id="exerciseBars" class="bars"></div>
+        </section>
+
+        <section class="card split-card">
+          <div>
+            <div class="section-head">
+              <h3>Behavior tags</h3>
+              <span class="subtle">Most common in selected range</span>
+            </div>
+            <div id="behaviorBars" class="bars"></div>
+          </div>
+          <div>
+            <div class="section-head">
+              <h3>Appetite distribution</h3>
+              <span class="subtle">Meals only</span>
+            </div>
+            <div id="appetiteBars" class="bars"></div>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" id="view-thoughts">
+        <section class="card">
+          <div class="section-head">
+            <h3>Thoughts</h3>
+            <button class="primary" id="newThoughtBtn" type="button">New thought</button>
+          </div>
+          <p class="subtle">Freeform notes, questions, things to monitor, and interpretations that don’t belong in a quick log.</p>
+          <div id="thoughtsList" class="list"></div>
+        </section>
+      </section>
+
+      <section class="view" id="view-settings">
+        <section class="card">
+          <div class="section-head">
+            <h3>Dog profile</h3>
+            <span class="subtle">One-dog setup for low friction</span>
+          </div>
+          <form id="profileForm" class="form-grid">
+            <label>
+              Dog name
+              <input name="name" type="text" maxlength="40" placeholder="Your dog's name" />
+            </label>
+            <label>
+              Breed / mix
+              <input name="breed" type="text" maxlength="80" placeholder="Optional" />
+            </label>
+            <label>
+              Birthdate
+              <input name="birthdate" type="date" />
+            </label>
+            <label>
+              Weight
+              <input name="weight" type="text" maxlength="20" placeholder="e.g. 54 lb" />
+            </label>
+            <label class="full-width">
+              Care priorities
+              <input name="careFocus" type="text" maxlength="140" placeholder="e.g. joint health, reactivity, appetite consistency" />
+            </label>
+            <div class="full-width">
+              <button class="primary" type="submit">Save profile</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <h3>Data</h3>
+            <span class="subtle">Stored locally on this device only</span>
+          </div>
+          <div class="stack">
+            <button class="secondary" id="exportJsonBtn" type="button">Export JSON backup</button>
+            <button class="secondary" id="exportCsvBtn" type="button">Export entries CSV</button>
+            <label class="file-label">
+              <span class="secondary">Import JSON backup</span>
+              <input id="importJsonInput" type="file" accept="application/json" />
+            </label>
+            <button class="ghost danger" id="seedDemoBtn" type="button">Load demo data</button>
+            <button class="ghost danger" id="clearAllBtn" type="button">Clear all local data</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <h3>About this build</h3>
+          </div>
+          <ul class="about-list">
+            <li>Offline-first and installable as a Progressive Web App.</li>
+            <li>No external libraries, analytics, fonts, or network calls.</li>
+            <li>Designed around quick logging and lightweight pattern visibility.</li>
+            <li>Works best when served locally, but can also be opened directly in a browser.</li>
+          </ul>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="entryDialog" class="dialog">
+    <form method="dialog" class="dialog-form" id="entryForm">
+      <div class="dialog-head">
+        <h3 id="entryDialogTitle">Quick log</h3>
+        <button class="ghost" type="button" id="closeEntryDialogBtn">Close</button>
+      </div>
+      <input type="hidden" name="entryId" />
+      <div class="form-grid">
+        <label>
+          Log type
+          <select name="preset"></select>
+        </label>
+        <label>
+          Date & time
+          <input name="timestamp" type="datetime-local" required />
+        </label>
+        <label>
+          Title
+          <input name="title" type="text" maxlength="80" />
+        </label>
+        <label>
+          Flag this to watch
+          <select name="flagged">
+            <option value="false">No</option>
+            <option value="true">Yes</option>
+          </select>
+        </label>
+      </div>
+      <div id="dynamicFields" class="form-grid"></div>
+      <div class="dialog-actions">
+        <button class="ghost danger hidden" id="deleteEntryBtn" type="button">Delete</button>
+        <button class="secondary" type="button" id="duplicateEntryBtn">Duplicate</button>
+        <button class="primary" type="submit">Save entry</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="thoughtDialog" class="dialog">
+    <form method="dialog" class="dialog-form" id="thoughtForm">
+      <div class="dialog-head">
+        <h3 id="thoughtDialogTitle">New thought</h3>
+        <button class="ghost" type="button" id="closeThoughtDialogBtn">Close</button>
+      </div>
+      <input type="hidden" name="thoughtId" />
+      <div class="form-grid">
+        <label>
+          Date & time
+          <input name="timestamp" type="datetime-local" required />
+        </label>
+        <label>
+          Title
+          <input name="title" type="text" maxlength="80" placeholder="What are you noticing?" required />
+        </label>
+        <label class="full-width">
+          Thought
+          <textarea name="content" rows="7" maxlength="4000" placeholder="Questions, patterns, interpretations, reminders, or things to monitor..."></textarea>
+        </label>
+      </div>
+      <div class="dialog-actions">
+        <button class="ghost danger hidden" id="deleteThoughtBtn" type="button">Delete</button>
+        <button class="primary" type="submit">Save thought</button>
+      </div>
+    </form>
+  </dialog>
+
+  <template id="emptyTemplate">
+    <div class="empty-state"></div>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
